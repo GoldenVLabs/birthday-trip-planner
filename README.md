@@ -1,50 +1,202 @@
-# Welcome to your Expo app 👋
+# 🏰 Birthday Trip Planner
+### A Disney Park Companion App — Built with Expo + React Native
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20Android-blue)
+![Built With](https://img.shields.io/badge/built%20with-Expo-black)
+![EAS](https://img.shields.io/badge/deployed-EAS%20Update-4630EB)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-## Get started
+> A real-world mobile app built for a family Disney trip — designed to work offline in the park, shared across devices via Expo EAS Update, and customizable for any family's visit.
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## 📸 Screenshots
 
-2. Start the app
+> *(Screenshots from the actual trip coming soon)*
 
-   ```bash
-   npx expo start
-   ```
+---
 
-In the output, you'll find options to open the app in a
+## ✨ Features
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### 🗓️ Today Screen
+- Day selector across a multi-day trip (Disneyland Day, California Adventure Day, Final Day)
+- Rope Drop Mode for early morning ride prioritization
+- Next-up ride suggestions based on the day's plan
+- Timed events with Visa meet & greet alerts
+- Park tips and special event callouts
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### 🎢 Rides Screen
+- Full ride list across both parks (31 rides) with height requirements
+- Lightning Lane badges — Single Pass, Multi Pass, or none
+- Group profile filtering (e.g. rides the whole group can do)
+- Search and sort by land, park, or best time of day
+- Closed attraction filtering (removed from list automatically)
+- Tap-to-check ride completion tracker
 
-## Get a fresh project
+### 🍔 Food Screen
+- 51 curated food items organized across 5 sections:
+  - Must-Have Snacks
+  - Must-Have Food
+  - Breakfast Picks
+  - Budget-Friendly Options
+  - DCA Food & Wine Festival
+- Budget guardrail tracker ($60/day default, fully configurable)
+- "Near me" filter by park land
+- Best time of day recommendations per item
+- Tap-to-check food completion tracker
 
-When you're ready, run:
+### 📋 Lists Screen
+- 4 pre-built checklists:
+  - Packing list
+  - Stroller kit
+  - Snacks to bring
+  - Buy-before items
+- Add/delete items per list
 
-```bash
-npm run reset-project
+---
+
+## 🎨 Design
+
+- **Theme:** Disney-inspired — classic blue (`#0057A8`), gold (`#FFC72C`), Mickey red (`#E4002B`)
+- **Background:** Soft gradient (`#0057A8` → `#FFF9F0`) via `expo-linear-gradient`
+- **Typography:** Bold headers, high-contrast body text for outdoor readability
+- **Accessibility:** Grandparent-friendly navigation — minimal taps to reach anything
+- **Centralized theme:** All colors managed in `constants/disney-theme.ts`
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Expo (React Native) |
+| Navigation | Expo Router (file-based) |
+| State | React Context + AsyncStorage |
+| Styling | React Native StyleSheet + expo-linear-gradient |
+| Deployment | EAS Update (OTA — no app store required) |
+| Language | TypeScript |
+
+---
+
+## 📁 Project Structure
+
+```
+├── app/
+│   └── (tabs)/
+│       ├── index.tsx          # Today screen
+│       ├── explore.tsx        # Rides screen
+│       ├── food.tsx           # Food screen
+│       └── lists.tsx          # Lists screen
+├── constants/
+│   ├── trip-config.ts         # ✏️ Customize your trip here
+│   └── disney-theme.ts        # Colors, fonts, spacing
+├── data/
+│   └── disneyTrip.ts          # All rides, food, plans, events
+├── state/
+│   └── app-state.tsx          # Global state + AsyncStorage persistence
+└── components/                # Shared UI components
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-## Learn more
+## ⚙️ Customize for Your Trip
 
-To learn more about developing your project with Expo, look at the following resources:
+All personal trip details are centralized in one file:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```typescript
+// constants/trip-config.ts — Customize your trip details here
 
-## Join the community
+export const CHILD_NAME = "Birthday Kid";
+export const CHILD_AGE = 5;
+export const CHILD_HEIGHT_INCHES = 46;
+export const COMPANION_2_NAME = "Child 2";
+export const TRIP_TITLE = "Disneyland Birthday Trip";
+```
 
-Join our community of developers creating universal apps.
+Update this file and the entire app reflects your family's details.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js 18+
+- Expo CLI: `npm install -g expo-cli`
+- Expo Go app on your phone (iOS or Android)
+
+### Install & Run
+
+```bash
+# Clone the repo
+git clone https://github.com/goldenv/birthday-trip-planner.git
+cd birthday-trip-planner
+
+# Install dependencies
+npm install
+
+# Start the dev server
+npx expo start
+```
+
+Scan the QR code with Expo Go to run on your phone.
+
+### Deploy with EAS Update
+
+```bash
+# Install EAS CLI
+npm install -g eas-cli
+
+# Log in to your Expo account
+eas login
+
+# Push an update
+eas update --branch preview --message "My trip update"
+```
+
+---
+
+## 📦 Key Dependencies
+
+```json
+{
+  "expo": "~52.x",
+  "expo-router": "~4.x",
+  "expo-linear-gradient": "~14.x",
+  "@react-native-async-storage/async-storage": "^2.x"
+}
+```
+
+---
+
+## 💡 How It Works Offline
+
+The app uses **AsyncStorage** to persist all checklist state directly on the device. Once the latest EAS update is downloaded on WiFi, the app runs fully offline — no internet connection needed in the park.
+
+> **Tip:** Open the app at home the night before your trip to cache the latest update.
+
+---
+
+## 🗺️ Roadmap
+
+- [ ] Offline Google/Apple Maps deep links per land
+- [ ] Day plan sharing (export as text for the group)
+- [ ] Push notifications for timed events (15 min warnings)
+- [ ] Firebase sync for real-time shared progress across devices
+
+---
+
+## 👤 Author
+
+**Golden V Labs**
+- GitHub: [@goldenv](https://github.com/goldenv)
+- Background: Healthcare operations → Data Analytics & IoT
+
+---
+
+## 📄 License
+
+MIT — feel free to fork and customize for your own family trip!
+
+---
+
+*Built as a real-world portfolio project. Originally created for a family Disney trip — designed, prompted, and refined using Claude Code and Expo.*

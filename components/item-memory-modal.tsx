@@ -172,8 +172,8 @@ export function ItemMemoryModal({
             style={{
               borderRadius: 18,
               borderWidth: 2,
-              borderColor: "#f59e0b",
-              backgroundColor: "#1d4ed8",
+              borderColor: "#FFC72C",
+              backgroundColor: "#E4002B",
               paddingVertical: 14,
               alignItems: "center",
             }}

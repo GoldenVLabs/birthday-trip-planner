@@ -6,7 +6,6 @@ import {
   Modal,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   useColorScheme,
@@ -14,53 +13,18 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { DisneyTheme } from "@/constants/disney-theme";
 import { ItemMemoryModal } from "@/components/item-memory-modal";
 import { openLocationWithFallback } from "@/components/location-actions";
-import { getRideId, trip, type Profile, type Ride } from "@/data/disneyTrip";
+import { FilterChip } from "@/components/ui/filter-chip";
+import { CHILD_ID, CHILD_NAME, COMPANION_2_NAME } from "@/constants/trip-config";
+import { getDisplayParkName, getLightningLaneLabel, getRideId, trip, type Profile, type Ride } from "@/data/disneyTrip";
 import { useAppState } from "@/state/app-state";
-
-function FilterChip({
-  label,
-  active,
-  onPress,
-  activeColor,
-  backgroundColor,
-  borderColor,
-  textColor,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-  activeColor: string;
-  backgroundColor: string;
-  borderColor: string;
-  textColor: string;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={{
-        borderRadius: 999,
-        borderWidth: 1,
-        borderColor: active ? activeColor : borderColor,
-        backgroundColor: active ? activeColor : backgroundColor,
-        paddingHorizontal: 14,
-        paddingVertical: 9,
-      }}
-    >
-      <Text style={{ color: active ? "#fff" : textColor, fontWeight: "800" }}>{label}</Text>
-    </Pressable>
-  );
-}
 
 function buildRideMapsQuery(rideName: string, park: string, land?: string) {
   return encodeURIComponent(
     `${rideName}, ${land ?? park}, ${park === "DCA" ? "Disney California Adventure Park" : "Disneyland Park"}, Anaheim CA`
   );
-}
-
-function getDisplayParkName(park: string) {
-  return park === "DCA" ? "California Adventure" : park;
 }
 
 function formatTimeLabel(value?: string) {
@@ -78,16 +42,16 @@ function getRideDescription(ride: Ride) {
 function getRideRecommendation(ride: Ride) {
   if (ride.why) return ride.why;
   if (ride.name.includes("Star Wars") || ride.name.includes("Millennium Falcon")) {
-    return "A strong match for Leo because Star Wars is one of the headliner themes for this trip.";
+    return `A strong match for ${CHILD_NAME} because Star Wars is one of the headliner themes for this trip.`;
   }
   if (ride.minInches === 0) {
     return "Easy win because there is no height pressure and the whole group can ride together.";
   }
   if (ride.minInches === trip.childHeightInches) {
-    return "Special pick because Leo is exactly tall enough for it on this birthday trip.";
+    return `Special pick because ${CHILD_NAME} is exactly tall enough for it on this birthday trip.`;
   }
   if (ride.note) return ride.note;
-  return "Recommended because it fits Leo's height and matches the priority ride list you already built.";
+  return `Recommended because it fits ${CHILD_NAME}'s height and matches the priority ride list you already built.`;
 }
 
 function getGroupSummary(profiles: Profile[], selectedIds: string[]) {
@@ -126,13 +90,8 @@ export default function RidesScreen() {
     visibleRides,
   } = useAppState();
 
-  const background = isDark ? "#111827" : "#fff8ef";
-  const card = isDark ? "#1f2937" : "#fffdf8";
-  const border = isDark ? "#374151" : "#ead7bf";
-  const text = isDark ? "#f9fafb" : "#1f2937";
-  const subtext = isDark ? "#d1d5db" : "#6b7280";
-  const accent = "#1d4ed8";
-  const warm = "#f59e0b";
+  const theme = isDark ? DisneyTheme.dark : DisneyTheme.light;
+  const { headerBg, headerText, headerSubtext, card, border, text, subtext, itemBg, accent, warm, cta, ctaBorder } = theme;
 
   const [selectedRide, setSelectedRide] = useState<Ride | null>(null);
   const [editingRide, setEditingRide] = useState<Ride | null>(null);
@@ -141,15 +100,15 @@ export default function RidesScreen() {
   const [profileHeightDraft, setProfileHeightDraft] = useState("");
   const [profileUnknown, setProfileUnknown] = useState(false);
 
-  const leoProfile = profiles.find((profile) => profile.id === "leo");
-  const leoHeightLabel =
-    leoProfile?.heightInInches == null ? "unknown height" : `${leoProfile.heightInInches} inches tall`;
+  const childProfile = profiles.find((profile) => profile.id === CHILD_ID);
+  const childHeightLabel =
+    childProfile?.heightInInches == null ? "unknown height" : `${childProfile.heightInInches} inches tall`;
 
   const parsedProfileHeight = profileHeightDraft.trim() ? Number(profileHeightDraft.trim()) : null;
   const profileHeightIsValid =
     profileUnknown ||
     profileHeightDraft.trim() === "" ||
-    (Number.isInteger(parsedProfileHeight) && parsedProfileHeight >= 24 && parsedProfileHeight <= 84);
+    (parsedProfileHeight !== null && Number.isInteger(parsedProfileHeight) && parsedProfileHeight >= 24 && parsedProfileHeight <= 84);
 
   const activeFilterCount =
     (rideFilters.park === "All" ? 0 : 1) +
@@ -207,23 +166,23 @@ export default function RidesScreen() {
   };
 
   return (
-    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: background }}>
+    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: "transparent" }}>
       <ScrollView
-        style={{ backgroundColor: background }}
+        style={{ backgroundColor: "transparent" }}
         stickyHeaderIndices={[0, 2]}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 16 }}
       >
         <View
           style={{
-            backgroundColor: background,
+            backgroundColor: headerBg,
             paddingHorizontal: 16,
             paddingTop: 8,
             paddingBottom: 12,
           }}
         >
-          <Text style={{ fontSize: 14, fontWeight: "800", color: subtext }}>Rides</Text>
-          <Text style={{ fontSize: 20, fontWeight: "900", color: text }}>
+          <Text style={{ fontSize: 14, fontWeight: "800", color: headerSubtext }}>Rides</Text>
+          <Text style={{ fontSize: 20, fontWeight: "900", color: headerText }}>
             Done {totals.done} / {totals.total}
           </Text>
         </View>
@@ -244,7 +203,7 @@ export default function RidesScreen() {
               Group: {getGroupSummary(profiles, selectedProfileIds)} | Best time right now: {currentTimeSegment}
             </Text>
             <Text style={{ color: subtext, lineHeight: 20 }}>
-              Leo is {leoHeightLabel}. Hunter and Adults are treated as companions, so height only blocks profiles with real height values.
+              {CHILD_NAME} is {childHeightLabel}. {COMPANION_2_NAME} and Adults are treated as companions, so height only blocks profiles with real height values.
             </Text>
             <Text style={{ color: text, fontWeight: "800" }}>Any height rides {totals.anyHeight}</Text>
           </View>
@@ -252,12 +211,9 @@ export default function RidesScreen() {
 
         <View
           style={{
-            backgroundColor: background,
             paddingHorizontal: 16,
             paddingTop: 8,
             paddingBottom: 12,
-            borderBottomWidth: StyleSheet.hairlineWidth,
-            borderBottomColor: border,
             gap: 10,
           }}
         >
@@ -339,7 +295,7 @@ export default function RidesScreen() {
             <FilterChip label="Disneyland" active={rideFilters.park === "Disneyland"} onPress={() => setRidePark("Disneyland")} activeColor={warm} backgroundColor={card} borderColor={border} textColor={text} />
             <FilterChip label="California Adventure" active={rideFilters.park === "DCA"} onPress={() => setRidePark("DCA")} activeColor={warm} backgroundColor={card} borderColor={border} textColor={text} />
             <FilterChip label="All listed rides" active={rideFilters.heightFilter === "all"} onPress={() => setRideHeightFilter("all")} activeColor={warm} backgroundColor={card} borderColor={border} textColor={text} />
-            <FilterChip label="Leo can ride" active={rideFilters.heightFilter === "leo"} onPress={() => setRideHeightFilter("leo")} activeColor={warm} backgroundColor={card} borderColor={border} textColor={text} />
+            <FilterChip label={`${CHILD_NAME} can ride`} active={rideFilters.heightFilter === "child"} onPress={() => setRideHeightFilter("child")} activeColor={warm} backgroundColor={card} borderColor={border} textColor={text} />
             <FilterChip label="Any height only" active={rideFilters.heightFilter === "any"} onPress={() => setRideHeightFilter("any")} activeColor={warm} backgroundColor={card} borderColor={border} textColor={text} />
             <FilterChip label="Single list" active={rideFilters.groupBy === "list"} onPress={() => setRideGroupBy("list")} activeColor={accent} backgroundColor={card} borderColor={border} textColor={text} />
             <FilterChip label="By land" active={rideFilters.groupBy === "land"} onPress={() => setRideGroupBy("land")} activeColor={accent} backgroundColor={card} borderColor={border} textColor={text} />
@@ -457,7 +413,7 @@ export default function RidesScreen() {
                           <View
                             style={{
                               borderRadius: 999,
-                              backgroundColor: isDark ? "#111827" : "#fff3e0",
+                              backgroundColor: itemBg,
                               paddingHorizontal: 10,
                               paddingVertical: 5,
                             }}
@@ -470,7 +426,7 @@ export default function RidesScreen() {
                             <View
                               style={{
                                 borderRadius: 999,
-                                backgroundColor: isDark ? "#111827" : "#fff3e0",
+                                backgroundColor: itemBg,
                                 paddingHorizontal: 10,
                                 paddingVertical: 5,
                               }}
@@ -478,16 +434,40 @@ export default function RidesScreen() {
                               <Text style={{ color: text, fontSize: 12, fontWeight: "800" }}>{bestTimeLabel}</Text>
                             </View>
                           ) : null}
-                          {!rideFilters.worksForSelectedGroupOnly && groupStatus.everyoneCanRide ? (
+                          {getLightningLaneLabel(ride.llType) ? (
                             <View
                               style={{
                                 borderRadius: 999,
-                                backgroundColor: "#f59e0b",
+                                backgroundColor: ride.llType === "single-pass"
+                                  ? (isDark ? "#0D2B6E" : "#DBEAFE")
+                                  : (isDark ? "#2D1B5E" : "#EDE9FE"),
                                 paddingHorizontal: 10,
                                 paddingVertical: 5,
                               }}
                             >
-                              <Text style={{ color: "#111111", fontSize: 12, fontWeight: "800" }}>Everyone can ride</Text>
+                              <Text
+                                style={{
+                                  fontSize: 12,
+                                  fontWeight: "800",
+                                  color: ride.llType === "single-pass"
+                                    ? (isDark ? "#93C5FD" : "#0057A8")
+                                    : (isDark ? "#C4B5FD" : "#6B3FA0"),
+                                }}
+                              >
+                                {getLightningLaneLabel(ride.llType)}
+                              </Text>
+                            </View>
+                          ) : null}
+                          {!rideFilters.worksForSelectedGroupOnly && groupStatus.everyoneCanRide ? (
+                            <View
+                              style={{
+                                borderRadius: 999,
+                                backgroundColor: warm,
+                                paddingHorizontal: 10,
+                                paddingVertical: 5,
+                              }}
+                            >
+                              <Text style={{ color: "#1A1A2E", fontSize: 12, fontWeight: "800" }}>Everyone can ride</Text>
                             </View>
                           ) : null}
                           {!rideFilters.worksForSelectedGroupOnly && groupStatus.splitRideOption ? (
@@ -619,8 +599,6 @@ export default function RidesScreen() {
                     }}
                     hitSlop={10}
                     style={{
-                      position: "relative",
-                      zIndex: 1,
                       borderRadius: 12,
                       borderWidth: 1,
                       borderColor: border,
@@ -668,13 +646,13 @@ export default function RidesScreen() {
               style={{
                 borderRadius: 18,
                 borderWidth: 2,
-                borderColor: "#f59e0b",
-                backgroundColor: "#1d4ed8",
+                borderColor: ctaBorder,
+                backgroundColor: cta,
                 paddingVertical: 14,
                 alignItems: "center",
               }}
             >
-              <Text style={{ color: "#fff7ed", fontWeight: "900" }}>Done</Text>
+              <Text style={{ color: "#FFF9F0", fontWeight: "900" }}>Done</Text>
             </Pressable>
           </Pressable>
         </Pressable>
@@ -727,7 +705,7 @@ export default function RidesScreen() {
                       borderRadius: 16,
                       borderWidth: 1,
                       borderColor: border,
-                      backgroundColor: background,
+                      backgroundColor: card,
                       color: text,
                       paddingHorizontal: 14,
                       paddingVertical: 11,

@@ -32,8 +32,8 @@ import {
   type TripListItem,
 } from "@/data/disneyTrip";
 
-const STORAGE_KEY = "leo-disney-app:state:v2";
-const LEGACY_STORAGE_KEY = "leo-disney-app:state:v1";
+const STORAGE_KEY = "birthday-trip-planner:state:v2";
+const LEGACY_STORAGE_KEY = "birthday-trip-planner:state:v1";
 
 type RideFilters = {
   park: RidePark | "All";
@@ -98,12 +98,12 @@ type AppStateContextValue = {
   itemNotes: Record<string, string>;
   itemPhotos: Record<string, string>;
   visibleRides: Ride[];
-  filteredFoodSections: Array<{
+  filteredFoodSections: {
     id: string;
     title: string;
     subtitle: string;
     items: FoodItemWithSection[];
-  }>;
+  }[];
   nearMeFoodItems: FoodItemWithSection[];
   timedTodayCount: number;
   ridesRemainingCount: number;
@@ -149,7 +149,7 @@ const initialState: PersistedState = {
   completedFoods: {},
   rideFilters: {
     park: "All",
-    heightFilter: "leo",
+    heightFilter: "child",
     groupBy: "list",
     worksForSelectedGroupOnly: false,
     hideCompleted: false,

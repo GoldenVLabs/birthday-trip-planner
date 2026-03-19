@@ -3,12 +3,12 @@ import { Tabs } from "expo-router";
 
 import { HapticTab } from "@/components/haptic-tab";
 import { IconSymbol } from "@/components/ui/icon-symbol";
-import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAppState } from "@/state/app-state";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const { mustHitFoodCount, ridesRemainingCount, timedTodayCount } = useAppState();
 
   return (
@@ -16,10 +16,15 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarButton: HapticTab,
-        tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
+        tabBarActiveTintColor: "#FFC72C",
+        tabBarInactiveTintColor: isDark ? "rgba(255,249,240,0.5)" : "rgba(255,249,240,0.65)",
+        tabBarStyle: {
+          backgroundColor: isDark ? "#0D1B36" : "#0057A8",
+          borderTopColor: "rgba(255,249,240,0.15)",
+        },
         tabBarBadgeStyle: {
-          backgroundColor: "#f59e0b",
-          color: "#111111",
+          backgroundColor: "#FFC72C",
+          color: "#1A1A2E",
           fontWeight: "800",
         },
       }}

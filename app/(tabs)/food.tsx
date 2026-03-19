@@ -5,7 +5,6 @@ import {
   Alert,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   useColorScheme,
@@ -13,11 +12,14 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { DisneyTheme } from "@/constants/disney-theme";
 import { ItemMemoryModal } from "@/components/item-memory-modal";
 import { openLocationWithFallback } from "@/components/location-actions";
+import { FilterChip } from "@/components/ui/filter-chip";
 import {
   currentLandOptions,
   foodSections,
+  formatUiLabel,
   getBudgetTierLabel,
   getFoodId,
   planningLinks,
@@ -28,40 +30,6 @@ import {
 } from "@/data/disneyTrip";
 import { useAppState } from "@/state/app-state";
 
-function FilterChip({
-  label,
-  active,
-  onPress,
-  activeColor,
-  backgroundColor,
-  borderColor,
-  textColor,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-  activeColor: string;
-  backgroundColor: string;
-  borderColor: string;
-  textColor: string;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={{
-        borderRadius: 999,
-        borderWidth: 1,
-        borderColor: active ? activeColor : borderColor,
-        backgroundColor: active ? activeColor : backgroundColor,
-        paddingHorizontal: 14,
-        paddingVertical: 9,
-      }}
-    >
-      <Text style={{ color: active ? "#fff" : textColor, fontWeight: "800" }}>{label}</Text>
-    </Pressable>
-  );
-}
-
 function formatTimeLabel(value?: string) {
   if (!value) return null;
   return value === "midday" ? "Best: midday" : `Best: ${value}`;
@@ -69,10 +37,6 @@ function formatTimeLabel(value?: string) {
 
 function buildFoodMapsQuery(location: string, foodName: string) {
   return encodeURIComponent(`${foodName}, ${location}, Disneyland Resort, Anaheim CA`);
-}
-
-function formatUiLabel(value: string) {
-  return value.replace(/\bDCA\b/g, "California Adventure");
 }
 
 export default function FoodScreen() {
@@ -99,13 +63,8 @@ export default function FoodScreen() {
     toggleFoodComplete,
   } = useAppState();
 
-  const background = isDark ? "#111827" : "#fff8ef";
-  const card = isDark ? "#1f2937" : "#fffdf8";
-  const border = isDark ? "#374151" : "#ead7bf";
-  const text = isDark ? "#f9fafb" : "#1f2937";
-  const subtext = isDark ? "#d1d5db" : "#6b7280";
-  const accent = "#1d4ed8";
-  const warm = "#f59e0b";
+  const theme = isDark ? DisneyTheme.dark : DisneyTheme.light;
+  const { headerBg, headerText, headerSubtext, card, border, text, subtext, itemBg, accent, warm } = theme;
 
   const [guardrailDraft, setGuardrailDraft] = useState(
     budgetGuardrail == null ? "" : String(budgetGuardrail)
@@ -116,13 +75,13 @@ export default function FoodScreen() {
   );
   const sections = useMemo(
     () =>
-      ((filteredFoodSections ?? foodSections ?? []) as Array<{
+      ((filteredFoodSections ?? foodSections ?? []) as {
         id?: string;
         title?: string;
         subtitle?: string;
         items?: (FoodItem & { sectionId?: string; sectionTitle?: string })[];
         data?: (FoodItem & { sectionId?: string; sectionTitle?: string })[];
-      }>).map((section, index) => ({
+      }[]).map((section, index) => ({
         id: section.id ?? `food-section-${index}`,
         title: section.title ?? "",
         subtitle: section.subtitle ?? "",
@@ -191,23 +150,23 @@ export default function FoodScreen() {
   const budgetChips: BudgetTier[] = ["green", "yellow", "red"];
 
   return (
-    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: background }}>
+    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: "transparent" }}>
       <ScrollView
-        style={{ backgroundColor: background }}
+        style={{ backgroundColor: "transparent" }}
         stickyHeaderIndices={[0, 2]}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 16 }}
       >
         <View
           style={{
-            backgroundColor: background,
+            backgroundColor: headerBg,
             paddingHorizontal: 16,
             paddingTop: 8,
             paddingBottom: 12,
           }}
         >
-          <Text style={{ fontSize: 14, fontWeight: "800", color: subtext }}>Food</Text>
-          <Text style={{ fontSize: 20, fontWeight: "900", color: text }}>
+          <Text style={{ fontSize: 14, fontWeight: "800", color: headerSubtext }}>Food</Text>
+          <Text style={{ fontSize: 20, fontWeight: "900", color: headerText }}>
             Must-hit left {mustHitLeft}
           </Text>
         </View>
@@ -256,7 +215,7 @@ export default function FoodScreen() {
                   borderRadius: 16,
                   borderWidth: 1,
                   borderColor: border,
-                  backgroundColor: background,
+                  backgroundColor: card,
                   color: text,
                   paddingHorizontal: 14,
                   paddingVertical: 11,
@@ -283,7 +242,7 @@ export default function FoodScreen() {
                   active={foodFilters.selectedBudgetTiers.includes(tier)}
                   onPress={() => toggleBudgetTier(tier)}
                   activeColor={accent}
-                  backgroundColor={background}
+                  backgroundColor={itemBg}
                   borderColor={border}
                   textColor={text}
                 />
@@ -294,12 +253,9 @@ export default function FoodScreen() {
 
         <View
           style={{
-            backgroundColor: background,
             paddingHorizontal: 16,
             paddingTop: 8,
             paddingBottom: 12,
-            borderBottomWidth: StyleSheet.hairlineWidth,
-            borderBottomColor: border,
             gap: 10,
           }}
         >
@@ -413,7 +369,7 @@ export default function FoodScreen() {
                   active={currentLand === option}
                   onPress={() => setCurrentLand(option)}
                   activeColor={warm}
-                  backgroundColor={background}
+                  backgroundColor={card}
                   borderColor={border}
                   textColor={text}
                 />
@@ -435,7 +391,7 @@ export default function FoodScreen() {
                     borderRadius: 18,
                     borderWidth: 1,
                     borderColor: done ? accent : border,
-                    backgroundColor: isDark ? "#111827" : "#fff3e0",
+                    backgroundColor: itemBg,
                     padding: 12,
                     opacity: done ? 0.82 : 1,
                   }}
@@ -484,7 +440,7 @@ export default function FoodScreen() {
                           <View
                             style={{
                               borderRadius: 999,
-                              backgroundColor: isDark ? "#111827" : "#fff8ef",
+                              backgroundColor: itemBg,
                               paddingHorizontal: 10,
                               paddingVertical: 5,
                             }}
@@ -498,7 +454,7 @@ export default function FoodScreen() {
                           <View
                             style={{
                               borderRadius: 999,
-                              backgroundColor: isDark ? "#111827" : "#fff8ef",
+                              backgroundColor: itemBg,
                               paddingHorizontal: 10,
                               paddingVertical: 5,
                             }}
@@ -556,7 +512,7 @@ export default function FoodScreen() {
                       borderRadius: 18,
                       borderWidth: 1,
                       borderColor: done ? accent : border,
-                      backgroundColor: isDark ? "#111827" : "#fff3e0",
+                      backgroundColor: itemBg,
                       padding: 12,
                       opacity: done ? 0.82 : 1,
                     }}
@@ -608,7 +564,7 @@ export default function FoodScreen() {
                             <View
                               style={{
                                 borderRadius: 999,
-                                backgroundColor: isDark ? "#0f172a" : "#fff8ef",
+                                backgroundColor: itemBg,
                                 paddingHorizontal: 10,
                                 paddingVertical: 5,
                               }}
@@ -622,7 +578,7 @@ export default function FoodScreen() {
                             <View
                               style={{
                                 borderRadius: 999,
-                                backgroundColor: isDark ? "#0f172a" : "#fff8ef",
+                                backgroundColor: itemBg,
                                 paddingHorizontal: 10,
                                 paddingVertical: 5,
                               }}
@@ -677,7 +633,7 @@ export default function FoodScreen() {
                       borderRadius: 18,
                       borderWidth: 1,
                       borderColor: border,
-                      backgroundColor: isDark ? "#111827" : "#fff3e0",
+                      backgroundColor: itemBg,
                       padding: 12,
                     }}
                   >
@@ -699,7 +655,7 @@ export default function FoodScreen() {
                           <View
                             style={{
                               borderRadius: 999,
-                              backgroundColor: isDark ? "#0f172a" : "#fff8ef",
+                              backgroundColor: itemBg,
                               paddingHorizontal: 10,
                               paddingVertical: 5,
                             }}
@@ -712,7 +668,7 @@ export default function FoodScreen() {
                             <View
                               style={{
                                 borderRadius: 999,
-                                backgroundColor: isDark ? "#0f172a" : "#fff8ef",
+                                backgroundColor: itemBg,
                                 paddingHorizontal: 10,
                                 paddingVertical: 5,
                               }}
@@ -726,7 +682,7 @@ export default function FoodScreen() {
                             <View
                               style={{
                                 borderRadius: 999,
-                                backgroundColor: isDark ? "#0f172a" : "#fff8ef",
+                                backgroundColor: itemBg,
                                 paddingHorizontal: 10,
                                 paddingVertical: 5,
                               }}

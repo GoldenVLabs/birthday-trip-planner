@@ -80,9 +80,9 @@ export function ListChecklist({
           onPress={submit}
           style={{
             borderRadius: 16,
-            backgroundColor: "#1d4ed8",
+            backgroundColor: "#E4002B",
             borderWidth: 1,
-            borderColor: "#f59e0b",
+            borderColor: "#FFC72C",
             paddingHorizontal: 14,
             paddingVertical: 12,
           }}
@@ -114,8 +114,8 @@ export function ListChecklist({
                 height: 36,
                 borderRadius: 10,
                 borderWidth: 2,
-                borderColor: item.completed ? "#1d4ed8" : borderColor,
-                backgroundColor: item.completed ? "#1d4ed8" : "transparent",
+                borderColor: item.completed ? "#E4002B" : borderColor,
+                backgroundColor: item.completed ? "#E4002B" : "transparent",
                 alignItems: "center",
                 justifyContent: "center",
               }}

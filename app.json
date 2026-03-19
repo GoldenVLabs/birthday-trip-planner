@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "leo-disney-app",
-    "slug": "leo-disney-app",
+    "name": "Birthday Trip Planner",
+    "slug": "birthday-trip-planner",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "leodisneyapp",
+    "scheme": "birthdaytripplanner",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
@@ -47,14 +47,14 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "16dddc62-8843-4193-a2cf-9bf0dbf5e701"
+        "projectId": "YOUR-EXPO-PROJECT-ID"
       }
     },
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/16dddc62-8843-4193-a2cf-9bf0dbf5e701"
+      "url": "https://u.expo.dev/YOUR-EXPO-PROJECT-ID"
     }
   }
 }

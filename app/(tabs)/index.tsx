@@ -14,9 +14,12 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { DisneyTheme } from "@/constants/disney-theme";
 import { openLocationWithFallback } from "@/components/location-actions";
 import {
   defaultDayPlans,
+  formatUiLabel,
+  getDisplayParkName,
   getFoodId,
   getMustHitFoods,
   parkTips,
@@ -58,13 +61,6 @@ function SectionCard({
   );
 }
 
-function getDisplayParkName(park: string) {
-  return park === "DCA" ? "California Adventure" : park;
-}
-
-function formatUiLabel(value: string) {
-  return value.replace(/\bDCA\b/g, "California Adventure");
-}
 
 export default function TodayScreen() {
   const router = useRouter();
@@ -87,13 +83,8 @@ export default function TodayScreen() {
     selectedDayId,
   } = useAppState();
 
-  const background = isDark ? "#111827" : "#fff8ef";
-  const card = isDark ? "#1f2937" : "#fffdf8";
-  const border = isDark ? "#374151" : "#ead7bf";
-  const text = isDark ? "#f9fafb" : "#1f2937";
-  const subtext = isDark ? "#d1d5db" : "#6b7280";
-  const accent = "#1d4ed8";
-  const warm = "#f59e0b";
+  const theme = isDark ? DisneyTheme.dark : DisneyTheme.light;
+  const { headerBg, headerText, headerSubtext, card, border, text, subtext, itemBg, accent, warm, cta, ctaBorder } = theme;
   const [editOpen, setEditOpen] = useState(false);
   const [draftPlan, setDraftPlan] = useState<DayPlan>(activeDayPlan);
 
@@ -182,15 +173,15 @@ export default function TodayScreen() {
   const displayParkName = getDisplayParkName(activeDayPlan.park);
 
   return (
-    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: background }}>
+    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: "transparent" }}>
       <ScrollView
-        style={{ backgroundColor: background }}
+        style={{ backgroundColor: "transparent" }}
         stickyHeaderIndices={[0]}
         contentContainerStyle={{ paddingBottom: 16 }}
       >
         <View
           style={{
-            backgroundColor: background,
+            backgroundColor: headerBg,
             paddingHorizontal: 16,
             paddingTop: 8,
             paddingBottom: 12,
@@ -198,8 +189,8 @@ export default function TodayScreen() {
           }}
         >
           <View>
-            <Text style={{ fontSize: 14, fontWeight: "800", color: subtext }}>Today</Text>
-            <Text style={{ fontSize: 20, fontWeight: "900", color: text }}>{trip.title}</Text>
+            <Text style={{ fontSize: 14, fontWeight: "800", color: headerSubtext }}>{activeDayPlan.label} · {displayParkName}</Text>
+            <Text style={{ fontSize: 20, fontWeight: "900", color: headerText }}>{trip.title}</Text>
           </View>
 
           <ScrollView
@@ -216,13 +207,13 @@ export default function TodayScreen() {
                   style={{
                     borderRadius: 999,
                     borderWidth: 1,
-                    borderColor: active ? warm : border,
-                    backgroundColor: active ? accent : card,
+                    borderColor: active ? warm : "rgba(255,255,255,0.35)",
+                    backgroundColor: active ? warm : "rgba(255,255,255,0.15)",
                     paddingHorizontal: 14,
                     paddingVertical: 9,
                   }}
                 >
-                  <Text style={{ color: active ? "#fff7ed" : text, fontWeight: "800" }}>
+                  <Text style={{ color: active ? "#1A1A2E" : headerText, fontWeight: "800" }}>
                     {defaultDayPlans[dayId].label}
                   </Text>
                 </Pressable>
@@ -236,13 +227,13 @@ export default function TodayScreen() {
               style={{
                 borderRadius: 999,
                 borderWidth: 1,
-                borderColor: ropeDropMode ? warm : border,
-                backgroundColor: ropeDropMode ? accent : card,
+                borderColor: ropeDropMode ? warm : "rgba(255,255,255,0.35)",
+                backgroundColor: ropeDropMode ? warm : "rgba(255,255,255,0.15)",
                 paddingHorizontal: 14,
                 paddingVertical: 9,
               }}
             >
-              <Text style={{ color: ropeDropMode ? "#fff7ed" : text, fontWeight: "800" }}>Rope Drop Mode</Text>
+              <Text style={{ color: ropeDropMode ? "#1A1A2E" : headerText, fontWeight: "800" }}>Rope Drop Mode</Text>
             </Pressable>
 
             <Pressable
@@ -250,13 +241,13 @@ export default function TodayScreen() {
               style={{
                 borderRadius: 999,
                 borderWidth: 1,
-                borderColor: border,
-                backgroundColor: card,
+                borderColor: "rgba(255,255,255,0.35)",
+                backgroundColor: "rgba(255,255,255,0.15)",
                 paddingHorizontal: 14,
                 paddingVertical: 9,
               }}
             >
-              <Text style={{ color: text, fontWeight: "800" }}>Edit</Text>
+              <Text style={{ color: headerText, fontWeight: "800" }}>Edit</Text>
             </Pressable>
 
             <Pressable
@@ -273,13 +264,13 @@ export default function TodayScreen() {
               style={{
                 borderRadius: 999,
                 borderWidth: 1,
-                borderColor: border,
-                backgroundColor: card,
+                borderColor: "rgba(255,255,255,0.35)",
+                backgroundColor: "rgba(255,255,255,0.15)",
                 paddingHorizontal: 14,
                 paddingVertical: 9,
               }}
             >
-              <Text style={{ color: text, fontWeight: "800" }}>Reset for tomorrow</Text>
+              <Text style={{ color: headerText, fontWeight: "800" }}>Reset for tomorrow</Text>
             </Pressable>
           </View>
         </View>
@@ -334,15 +325,15 @@ export default function TodayScreen() {
                 flex: 1,
                 borderRadius: 22,
                 borderWidth: 2,
-                borderColor: "#f59e0b",
-                backgroundColor: "#1d4ed8",
+                borderColor: ctaBorder,
+                backgroundColor: accent,
                 padding: 16,
               }}
             >
-              <Text style={{ fontSize: 17, fontWeight: "900", color: "#fff7ed" }}>
+              <Text style={{ fontSize: 17, fontWeight: "900", color: "#FFF9F0" }}>
                 Open official Disneyland info
               </Text>
-              <Text style={{ marginTop: 4, color: "#dbeafe" }}>
+              <Text style={{ marginTop: 4, color: "rgba(255,249,240,0.75)" }}>
                 Check park details, entertainment, and event updates.
               </Text>
             </Pressable>
@@ -373,7 +364,7 @@ export default function TodayScreen() {
                     style={{
                       gap: 8,
                       borderRadius: 18,
-                      backgroundColor: isDark ? "#111827" : "#fff3e0",
+                      backgroundColor: itemBg,
                       padding: 14,
                     }}
                   >
@@ -386,8 +377,8 @@ export default function TodayScreen() {
                       style={{
                         borderRadius: 16,
                         borderWidth: 1,
-                        borderColor: "#f59e0b",
-                        backgroundColor: "#1d4ed8",
+                        borderColor: ctaBorder,
+                        backgroundColor: cta,
                         paddingVertical: 12,
                         alignItems: "center",
                       }}
@@ -412,7 +403,7 @@ export default function TodayScreen() {
                   style={{
                     gap: 4,
                     borderRadius: 18,
-                    backgroundColor: isDark ? "#111827" : "#fff3e0",
+                    backgroundColor: itemBg,
                     padding: 14,
                   }}
                 >
@@ -436,7 +427,7 @@ export default function TodayScreen() {
                   style={{
                     gap: 4,
                     borderRadius: 18,
-                    backgroundColor: isDark ? "#111827" : "#fff3e0",
+                    backgroundColor: itemBg,
                     padding: 14,
                   }}
                 >
@@ -485,7 +476,7 @@ export default function TodayScreen() {
                     style={{
                       gap: 6,
                       borderRadius: 18,
-                      backgroundColor: isDark ? "#111827" : "#fff3e0",
+                      backgroundColor: itemBg,
                       padding: 14,
                     }}
                   >
@@ -526,7 +517,7 @@ export default function TodayScreen() {
                   style={{
                     gap: 4,
                     borderRadius: 16,
-                    backgroundColor: isDark ? "#111827" : "#fff3e0",
+                    backgroundColor: itemBg,
                     padding: 12,
                   }}
                 >
@@ -582,7 +573,7 @@ export default function TodayScreen() {
                     borderRadius: 16,
                     borderWidth: 1,
                     borderColor: border,
-                    backgroundColor: background,
+                    backgroundColor: card,
                     color: text,
                     paddingHorizontal: 14,
                     paddingVertical: 12,
@@ -629,7 +620,7 @@ export default function TodayScreen() {
                       borderRadius: 12,
                       borderWidth: 1,
                       borderColor: border,
-                      backgroundColor: background,
+                      backgroundColor: card,
                       color: text,
                       paddingHorizontal: 12,
                       paddingVertical: 10,
@@ -644,7 +635,7 @@ export default function TodayScreen() {
                       borderRadius: 12,
                       borderWidth: 1,
                       borderColor: border,
-                      backgroundColor: background,
+                      backgroundColor: card,
                       color: text,
                       paddingHorizontal: 12,
                       paddingVertical: 10,
@@ -659,7 +650,7 @@ export default function TodayScreen() {
                       borderRadius: 12,
                       borderWidth: 1,
                       borderColor: border,
-                      backgroundColor: background,
+                      backgroundColor: card,
                       color: text,
                       paddingHorizontal: 12,
                       paddingVertical: 10,
